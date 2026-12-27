@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="sepia" data-font="mincho" data-size="medium">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>創作アーカイブ — 読み物まとめ</title>
+  <style>
+    :root {
+      --bg: #f8f5ed;
+      --surface: #fdfbf7;
+      --sidebar-bg: #f1ece0;
+      --text: #2c2825;
+      --text-muted: #70685f;
+      --border: #dfd8c8;
+      --accent: #8b4513;
+      --accent-soft: rgba(139, 69, 19, 0.1);
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      --font-mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", Georgia, serif;
+      --font-size-base: 17px;
+      --line-height-base: 1.9;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --sidebar-bg: #ebedf0;
+      --text: #1f2328;
+      --text-muted: #656d76;
+      --border: #d8dee4;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #16181c;
+      --surface: #1e2127;
+      --sidebar-bg: #121417;
+      --text: #d8dce3;
+      --text-muted: #8b949e;
+      --border: #30363d;
+      --accent: #79c0ff;
+      --accent-soft: rgba(121, 192, 255, 0.12);
+    }
+
+    html[data-size="small"] { --font-size-base: 15px; }
+    html[data-size="medium"] { --font-size-base: 17px; }
+    html[data-size="large"] { --font-size-base: 20px; }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: var(--font-size-base);
+      line-height: 1.7;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* 上部コントロールバー */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 1.25rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+    }
+
+    .menu-toggle {
+      display: none;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .control-label {
+      color: var(--text-muted);
+      margin-right: 0.2rem;
+    }
+
+    .ctrl-btn {
+      padding: 0.25rem 0.55rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.15s;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .ctrl-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    html[data-theme="dark"] .ctrl-btn.active {
+      color: #16181c;
+    }
+
+    /* レイアウト */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 50px);
+    }
+
+    /* サイドバー目次 */
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 48px;
+      height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .sidebar-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0 0 0.75rem 0.5rem;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.2rem;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.42rem 0.6rem;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13.5px;
+      line-height: 1.4;
+      transition: background-color 0.15s;
+    }
+
+    .toc-link:hover,
+    .toc-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .toc-num {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* 本文エリア */
+    .main {
+      flex: 1;
+      padding: 2rem 1.5rem 5rem;
+      min-width: 0;
+    }
+
+    .container {
+      max-width: 44rem;
+      margin: 0 auto;
+    }
+
+    .story {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2.5rem 2.75rem;
+      margin-bottom: 2.5rem;
+      scroll-margin-top: 68px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .story-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1.1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .file-badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      margin-bottom: 0.6rem;
+    }
+
+    .story-title {
+      margin: 0.2rem 0 0;
+      font-size: 1.55em;
+      line-height: 1.35;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .story-meta {
+      margin: 0.65rem 0 0;
+      font-size: 0.85em;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .story-body {
+      line-height: var(--line-height-base);
+      letter-spacing: 0.02em;
+      word-break: break-word;
+    }
+
+    html[data-font="mincho"] .story-body,
+    html[data-font="mincho"] .story-title {
+      font-family: var(--font-mincho);
+    }
+
+    html[data-font="sans"] .story-body,
+    html[data-font="sans"] .story-title {
+      font-family: var(--font-sans);
+    }
+
+    .story-body p {
+      margin: 0 0 1.05em;
+    }
+
+    .story-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .story-body h3 {
+      margin: 2em 0 0.9em;
+      font-size: 1.2em;
+      padding-left: 0.7rem;
+      border-left: 4px solid var(--accent);
+      line-height: 1.4;
+    }
+
+    .story-body h4 {
+      margin: 1.5em 0 0.6em;
+      font-size: 1.05em;
+      color: var(--accent);
+    }
+
+    .story-body hr {
+      border: none;
+      border-top: 1px dashed var(--border);
+      margin: 2rem 0;
+    }
+
+    .story-body .scene-break {
+      text-align: center;
+      color: var(--text-muted);
+      letter-spacing: 0.6em;
+      margin: 2rem 0;
+    }
+
+    .story-body ul {
+      margin: 0.5em 0 1.2em;
+      padding-left: 1.4em;
+    }
+
+    .story-body li {
+      margin-bottom: 0.35em;
+    }
+
+    .story-body dl {
+      margin: 1em 0;
+      padding: 1rem 1.25rem;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .story-body dt {
+      font-weight: 700;
+      margin-top: 0.8em;
+      color: var(--accent);
+    }
+
+    .story-body dt:first-child {
+      margin-top: 0;
+    }
+
+    .story-body dd {
+      margin: 0.25em 0 0.5em 0;
+      font-size: 0.94em;
+    }
+
+    .story-footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82em;
+      color: var(--text-muted);
+    }
+
+    .story-footer p {
+      margin: 0.2em 0;
+    }
+
+    .back-top {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      padding: 0.6rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      z-index: 90;
+    }
+
+    .back-top:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 960px) {
+      .menu-toggle {
+        display: inline-block;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 52px;
+        bottom: 0;
+        height: auto;
+        z-index: 95;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main {
+        padding: 1.25rem 0.85rem 4rem;
+      }
+
+      .story {
+        padding: 1.6rem 1.25rem;
+        margin-bottom: 1.75rem;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="menu-toggle" id="menuToggle">☰ 目次 (29)</button>
+      <span class="brand">創作アーカイブ</span>
+    </div>
+    <div class="controls">
+      <div class="control-group" aria-label="配色">
+        <span class="control-label">配色</span>
+        <button type="button" class="ctrl-btn" data-set-theme="light">白</button>
+        <button type="button" class="ctrl-btn active" data-set-theme="sepia">生成り</button>
+        <button type="button" class="ctrl-btn" data-set-theme="dark">黒</button>
+      </div>
+      <div class="control-group" aria-label="書体">
+        <span class="control-label">書体</span>
+        <button type="button" class="ctrl-btn active" data-set-font="mincho">明朝</button>
+        <button type="button" class="ctrl-btn" data-set-font="sans">ゴシック</button>
+      </div>
+      <div class="control-group" aria-label="文字サイズ">
+        <span class="control-label">文字</span>
+        <button type="button" class="ctrl-btn" data-set-size="small">小</button>
+        <button type="button" class="ctrl-btn active" data-set-size="medium">中</button>
+        <button type="button" class="ctrl-btn" data-set-size="large">大</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <h2 class="sidebar-title">収録作品一覧 (29編・五十音順)</h2>
+      <ol class="toc-list" id="tocList">
+        <li class="toc-item"><a class="toc-link" href="#story-1"><span class="toc-num">01</span><span>PROFILER_ジャガダハマル~名を呼ぶ者編~</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-2"><span class="toc-num">02</span><span>PROFILER_ジャガダハマル~名を呼ぶ者_解決編~</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-3"><span class="toc-num">03</span><span>UKはホームランを打つ</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-4"><span class="toc-num">04</span><span>お膳立てによる立役者と、回答を秘密にする当事者</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-5"><span class="toc-num">05</span><span>音声解説用調理法要請記録</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-6"><span class="toc-num">06</span><span>外典_秘すべき自分語り</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-7"><span class="toc-num">07</span><span>カレンダーの文言に見る、無責任な放言</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-8"><span class="toc-num">08</span><span>慣性の法則と柳の猫だまし</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-9"><span class="toc-num">09</span><span>記憶喪失</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-10"><span class="toc-num">10</span><span>希望と虚無の会話</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-11"><span class="toc-num">11</span><span>健康調整日（週に1度、排便日を設ける！）</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-12"><span class="toc-num">12</span><span>シェフ田中の玉子焼きレシピ</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-13"><span class="toc-num">13</span><span>スーサイシー輪舞曲</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-14"><span class="toc-num">14</span><span>先天竜姫の覚醒</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-15"><span class="toc-num">15</span><span>断絶</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-16"><span class="toc-num">16</span><span>帝国航宙部隊の活躍</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-17"><span class="toc-num">17</span><span>転生エルフのススメ</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-18"><span class="toc-num">18</span><span>とある皇女の夢</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-19"><span class="toc-num">19</span><span>とある師弟の考えた最強の必殺剣</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-20"><span class="toc-num">20</span><span>猫耳荘主の妖奇譚</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-21"><span class="toc-num">21</span><span>始まりに剣あり</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-22"><span class="toc-num">22</span><span>春が訪れた夏の姫</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-23"><span class="toc-num">23</span><span>プエルとグオン</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-24"><span class="toc-num">24</span><span>ぼく「雨降って地固まる、というやつさ」</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-25"><span class="toc-num">25</span><span>星降る夜の逢瀬</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-26"><span class="toc-num">26</span><span>無為のうちに佇む、それが男の理想</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-27"><span class="toc-num">27</span><span>モダン・アトモスフィア</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-28"><span class="toc-num">28</span><span>モテモテ異世界生活</span></a></li>
+        <li class="toc-item"><a class="toc-link" href="#story-29"><span class="toc-num">29</span><span>令和創作事件簿</span></a></li>
+      </ol>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+
+        <!-- 01 -->
+        <article class="story" id="story-1">
+          <header class="story-header">
+            <span class="file-badge">01 / PROFILER_ジャガダハマル~名を呼ぶ者編~.txt</span>
+            <h2 class="story-title">PROFILER_ジャガダハマル~名を呼ぶ者編~</h2>
+          </header>
+          <div class="story-body">
+            <h3>今回の登場人物！</h3>
+            <ul>
+              <li><strong>ジャガダハマル</strong>：大柄な虎の獣人であり、袖が肩から破れた革ジャンとジーパンスタイルの男</li>
+              <li><strong>謎の音声</strong>：ジャガダハマルが拾ったUSBメモリに記録されていた音声ファイルに録音されている</li>
+            </ul>
+            <h3>本編</h3>
+            <p>「ジャガダハマルーーーーーーーーーーー！」<br>
+            「ジャガダハマルーーーーーーーーーーー！」</p>
+            <p>　拾ったUSBメモリに記録されていた音声を再生したところ、なぜかオレの名前を連呼する謎の女の声が入っていた。<br>
+            　声色は語気が気持ち強い感じで、声質は透き通るようで綺麗な印象だ。</p>
+            <p>　一体彼女は何者なのか……単純に考えればUSBメモリの持ち主であろうとは思う。<br>
+            　だが、このUSBメモリをオレが拾うというのが、偶然とは思い難い。</p>
+            <p>　ならば、意図して置かれていた？なぜ？音声を聴かせるためというのが素直な推測になるか。<br>
+            　ふむ、結局オレが拾わなければ意味がないのだとすれば、あの時もしや監視されていたか。</p>
+            <p>　相手からすればオレの反応が気になるはずだ。<br>
+            　明日、USBメモリを拾った場所へ同じ時間に赴けば、出会えるかも知れぬな、この名前連呼女に。</p>
+            <p>　そして監視されていたのが推測通りなら、おそらく身の危険はさほどない。<br>
+            　刺すのが目的なら、USBメモリを拾う瞬間にでも、後ろから刺せていただろうからな。</p>
+            <p>　思うに、その場で声を掛けても、強い印象を与えづらいと判断したのかもしれん。<br>
+            　だからこそ、この妙な音声ファイルが効いてくる。<br>
+            　声だけというのが意外と想像を膨らませ、期待感を持たせる効果がありそうだ。<br>
+            　そして名前連呼という一見奇妙な振る舞いが、マイナスイメージから始まり、実際に会うことを繰り返す単純接触効果の持続により、ポジティブな感情を想起させる土台となる……こいつ、完全にオレに惚れているな？</p>
+            <p>　ここまで手の込んだ仕掛けを用いるのは、自分の容姿に自信があり、後の挽回が容易だという自負を伺わせるな。<br>
+            　会話運びも上手そうだ。<br>
+            　油断すれば、オレも丸め込まれるかもしれん。</p>
+            <p>　明日は大一番の見合いと思って臨む必要がありそうだ。<br>
+            　連呼女がオレの好みなら付き合ってもいいし、そうでなければ相手の未練を断ち切る、きっぱりとした拒絶をする必要がある。</p>
+            <p>　よし、今日はもう寝る！</p>
+          </div>
+          <footer class="story-footer">
+            <p>PROFILER_ジャガダハマル~名を呼ぶ者編~　完</p>
+            <p>PROFILER_ジャガダハマル~名を呼ぶ者_解決編~へ続く</p>
+          </footer>
+        </article>
+
+        <!-- 02 -->
+        <article class="story" id="story-2">
+          <header class="story-header">
+            <span class="file-badge">02 / PROFILER_ジャガダハマル~名を呼ぶ者_解決編~.txt</span>
+            <h2 class="story-title">PROFILER_ジャガダハマル~名を呼ぶ者_解決編~</h2>
+          </header>
+          <div class="story-body">
+            <h3>今回の登場人物！</h3>
+            <ul>
+              <li><strong>ジャガダハマル</strong>：大柄な虎の獣人であり、袖が肩から破れた革ジャンとジーパンスタイルの男</li>
+              <li><strong>ラクシュミ</strong>：背は平均的で、引き締まった体幹に肉付きのよいホモ・サピエンスの女　銀髪碧眼</li>
+            </ul>
+            <h3>解決編</h3>
+            <p>　実にひどい目にあった……まさか連呼女があのような手合いだとは……<br>
+            　実際に会いに行ってみれば、ホモ・サピエンスの女が待っていたのはいいが、目的が助手になりたいなどとは。</p>
+            <p>　容姿は素晴らしく整っているが、こいつ、オレに対する態度がなってない。<br>
+            　名前は呼び捨てにするし、プロファイリングに文句はつけるし、ならばなぜ助手になりたいのか聞けば、運命が囁いているときた。</p>
+            <p>　本人曰く、超現実占星術師のルルカ・モーメントに導かれたそうだが、あまりにも怪しすぎる。<br>
+            　しかも、いきなり単分子振動ナイフで襲いかかってきやがったしな。<br>
+            　思わず、裡門頂肘で反撃してゲロを吐かせたせいで、ジーパン汚れるし、最悪だったぜ。<br>
+            　大体、占いのお告げだからという理由で、一連の仕掛けを実行し、出会い頭に人を刺そうとする精神性が不可解なんだよなあ。</p>
+            <p>「ジャガダハマル！ソファで黄昏れてないで、ジーパン洗いなよ、汚いよ」</p>
+            <p>　こいつ……！あまりに鬱陶しくつきまとってくるから1週間の研修期間を置いて、期間を過ぎたら問答無用でダメだし後に放り出そうと連れてきてしまったが、早くもうんざりしてきた……</p>
+            <p>「ジャガダハマル！お腹空いたんだけどー」</p>
+            <p>「冷蔵庫に入ってるもの適当に食っとけ」</p>
+            <p>　はあ、本当にこいつが探偵の助手になれるのか……？<br>
+            　うちは9割不倫調査なんだがな、むしろ容姿を活かすには美人局でもやらせる方がいいくらいではないか？<br>
+            　証拠の捏造くらいには使えるか？いや、いやいや何を考えているのだオレ。</p>
+            <p>　いかんな、頭がハードボイルドだ。<br>
+            　ゆっくり休む必要がある。</p>
+            <p>「おい、助手見習い。おれは寝るからお前は宿に帰れ」</p>
+            <p>「？」</p>
+            <p>「おい、おいおい。まさか引き払って来たんじゃなかろうな」</p>
+            <p>「当然そうだけど？」</p>
+            <p>「もういい。おれは寝る。あとは知らん！」</p>
+          </div>
+          <footer class="story-footer">
+            <p>PROFILER_ジャガダハマル~名を呼ぶ者_解決編~　完</p>
+          </footer>
+        </article>
+
+        <!-- 03 -->
+        <article class="story" id="story-3">
+          <header class="story-header">
+            <span class="file-badge">03 / UKはホームランを打つ.txt</span>
+            <h2 class="story-title">UKはホームランを打つ</h2>
+          </header>
+          <div class="story-body">
+            <p>フルスイング！ホームラン！</p>
+            <p>フルスイング！ホームラン！</p>
+            <p>バント！ホームラン！</p>
+            <p>やあ。ぼくは3億ドルプレイヤーのUKだよ。<br>
+            ピンチヒッターとして、ここぞという時にはホームランを打つのさ。<br>
+            コツ？ないよそんなもの。</p>
+            <p>全ては内力の成せる業。<br>
+            修行せい！</p>
+          </div>
+        </article>
+
+        <!-- 04 -->
+        <article class="story" id="story-4">
+          <header class="story-header">
+            <span class="file-badge">04 / お膳立てによる立役者と、回答を秘密にする当事者.txt</span>
+            <h2 class="story-title">お膳立てによる立役者と、回答を秘密にする当事者</h2>
+          </header>
+          <div class="story-body">
+            <p>「お、昨日あれからどうだった！？」</p>
+            <p>　前振りもなく本題へ入る友人の言葉に、内心苦笑しつつも答える。</p>
+            <p>「とても甘く切ない時間を過ごさせてもらったよ」</p>
+            <p>　核心はぼかしつつ、嘘にならない程度に詩的な表現、我ながらお高く止まっているな、と思いつつ、それが自分だと再認識。</p>
+            <p>「ほあー！甘く切ない時間て、具体的にどんな風だったんだ！？」</p>
+            <p>　そうそう、こういうやつだよな、なんて相手を理解した気になって、まあでも実際わかりやすいやつ、と一人で納得する。</p>
+            <p>「野暮を言うものではない。それに二人だけの秘密を他者へ赤裸々に告白することの是非について、きみはどう思う？」</p>
+            <p>　友人は、驚いたような顔をしたあと、悩み、そして憑き物が落ちたようにすっきりとした顔で宣う。</p>
+            <p>「ぼくが情報を得られるなら、それもありかな！すごく興味がある！」</p>
+            <p>　ストレートな物言いだが、昨日の件の借りもある、その意見自体を認めるのはやぶさかではない。</p>
+            <p>「友人同士ならそういう見解も出てくるのだろうね、きみがそのような意見を持つことは二人だけの秘密にしておこうか」</p>
+            <p>「わかっているのなら……」</p>
+            <p>　そして食い下がる友人。</p>
+            <p>　本当に下世話な話が好きなのだなあ、こいつ。</p>
+            <p>「しかし、その相手が彼女であればどうかな？」</p>
+            <p>　友人は気づいていなかったようだが、先程から私の恋人たる彼女が近づいてきていた。</p>
+            <p>「え？私がどうかした？」</p>
+            <p>　友人にとっては突然の闖入者だったのだろう、ひどく驚いた様子を見せる。</p>
+            <p>「彼女さん！？」</p>
+            <p>　ここで畳み掛けるか。</p>
+            <p>「友よ、彼女に対して、何か言いたい持論があったのでは？」</p>
+            <p>「え、いや、さすがにちょっと、あれは一時の気の迷いというか、そう！半ばジョークのようなもので……！」</p>
+            <p>　案の定、親しい間柄というわけでもない女性では勝手が違うようで、支離滅裂な言葉を紡ぎ出す友人。</p>
+            <p>「？」</p>
+            <p>　彼女からすればわけもわからず突然に狼狽する知人、といったところか。</p>
+            <p>　友人よ、チェックメイトだ。</p>
+            <p>「さて、二人だけの秘密を他者へ赤裸々に告白することの是非について、再び問う必要があるかな？」</p>
+          </div>
+        </article>
+
+        <!-- 05 -->
+        <article class="story" id="story-5">
+          <header class="story-header">
+            <span class="file-badge">05 / 音声解説用調理法要請記録.txt</span>
+            <h2 class="story-title">音声解説用調理法要請記録</h2>
+          </header>
+          <div class="story-body">
+            <p>「わかめスープを作ったので試してみてくれ」</p>
+            <p>男はそう言って、自分は酒を飲みながら、女に自作料理を勧めた。</p>
+            <p>「ほー、せっかくだからご相伴させて頂こうか」</p>
+            <p>女は素直にスープを飲んだ。</p>
+            <p>「これは……ぬめりと、生臭さと、過剰な塩加減……！」</p>
+            <p>そして、要点を押さえた食レポを展開したのだが……</p>
+            <p>「ぐえー、まずい！」</p>
+            <p>先に述べた内容から想像する通り、やはりまずかったようだ。</p>
+            <p>「なんてものを食べさせるのさ、これなんでこんななの！？」</p>
+            <p>男は悪びれもせず、堂々と宣う。</p>
+            <p>「海藻スープが健康によくて美味しいと、聞いたような聞かないような感じで、とりあえず何の工夫もなしに、適当にわかめを塩水で煮てみた次第。当然味見はしていない」</p>
+            <p>「ああああああ、ほんっとまずい！」</p>
+            <p>女はそう言いながら出された分をすべて平らげる。</p>
+            <p>「さすが大沼の魔女、いくらでも入るな」</p>
+            <p>二つ名を呼ばれた女、得意気に返す。</p>
+            <p>「ふふん、さすがに限度はあるけどね。なにせブラックホールでさえ、一時的には満腹になるそうだから、私程度は言わずもがなだよ」</p>
+            <p>男は目をパチパチとさせて呆れたように言う。</p>
+            <p>「飲食の限界を、宇宙の天体に例えるとは、無駄にスケールがデカいな」</p>
+            <p>女は肩をすくめた。</p>
+            <p>「それよりも、肝心のわかめスープをもう少しうまく作ったらどうなんだい？」</p>
+            <p>男も肩をすくめて、明後日の方を見ながら言う。</p>
+            <p>「というわけで、ホストさん。美味しいわかめスープの作り方を教えてくださいよ」</p>
+          </div>
+        </article>
+
+        <!-- 06 -->
+        <article class="story" id="story-6">
+          <header class="story-header">
+            <span class="file-badge">06 / 外典_秘すべき自分語り.txt</span>
+            <h2 class="story-title">外典_秘すべき自分語り</h2>
+          </header>
+          <div class="story-body">
+            <p>例えば、綺麗な声で感性を刺激する歌を響かせる歌謡い<br>
+            例えば、流麗な筆遣いで精緻な構図を美しく描く絵描き<br>
+            例えば、確かな現実感を伴いながら幻想世界への扉を開く物書き</p>
+            <p>誰も彼もが、自分よりも人に認められている<br>
+            実際に目の当たりにし、聴くことで、読むことでわかる<br>
+            ぼくよりも遥かに優れた成果をだしていると<br>
+            だからこそ、そんな彼/彼女を屈服させたくなる<br>
+            支配欲のままに蹂躙し、喘がせたいと願う</p>
+            <p>これは虚無ではない……渇望だ</p>
+          </div>
+        </article>
+
+        <!-- 07 -->
+        <article class="story" id="story-7">
+          <header class="story-header">
+            <span class="file-badge">07 / カレンダーの文言に見る、無責任な放言.txt</span>
+            <h2 class="story-title">カレンダーの文言に見る、無責任な放言</h2>
+          </header>
+          <div class="story-body">
+            <h3>3月　弥生　砂糖浸け</h3>
+            <p>いまやどこにいても、自販機やコンビニで手軽に買えるジュース類<br>
+            糖分たくさん、飲めば目も覚める<br>
+            仕事前に一本、仕事中に一本、仕事のあとには二本飲もう<br>
+            おいしい、おいしい、ジュース類</p>
+            <h3>6月　水無月　生まれいでて居候</h3>
+            <p>糞便は生まれて間もない頃は腹の中にいてもよい<br>
+            しかし、時が経ったらすだちの時<br>
+            こちらからも、退去を促そう<br>
+            しかしふんばりすぎてはいけない<br>
+            相手も頑なになるばかり<br>
+            ゆるゆると、ゆるゆると、自ら外の世界へ旅立つよう促すのだ</p>
+            <h3>8月　葉月　開放的な季節</h3>
+            <p>えっちえっち<br>
+            しなくていいのに、したくなる<br>
+            ”人”という漢字はヒトとヒトがえっちしている形なのだ<br>
+            ちなみに”入”は立場が逆転している形<br>
+            この文言を読んで、もよおしたなら……ダウトー！！<br>
+            文言は触媒、実態は妄想、全てはきみの中</p>
+          </div>
+        </article>
+
+        <!-- 08 -->
+        <article class="story" id="story-8">
+          <header class="story-header">
+            <span class="file-badge">08 / 慣性の法則と柳の猫だまし.txt</span>
+            <h2 class="story-title">慣性の法則と柳の猫だまし</h2>
+            <p class="story-meta">原作：対話ログにおけるユーザー ／ 著：Gemini4 Hydrogen(Google検索AIモード ログイン済み)</p>
+          </header>
+          <div class="story-body">
+            <p>わたしはかつて、誰にも負けない武術家だった。</p>
+            <p>対人戦闘を繰り返し、圧倒的な技を磨き上げた結果、巡業のリングで挑戦者を薙ぎ倒すエンタメ系武術家として名を馳せた。観衆の歓声、スポットライト、そして確かな実力に裏打ちされた自負。世界はわたしの掌の上にあると信じて疑わなかった。</p>
+            <p>あの日、街のチンピラに絡まれるまでは。</p>
+            <p>「少し懲らしめてやろう」——そんな慢心から、わたしはあえて奴らの誘いに乗り、薄暗い路地裏へと足を踏み入れた。四人組のうちの一人を、挨拶代わりにボコボコにする。ここまでは予定通りだった。</p>
+            <p>だが、周囲を囲んでいた残りの三人が、一斉に鉄パイプを振りかざしたのだ。左右の打撃を紙一重でかわしたその瞬間、背後から後頭部に鈍い衝撃が走った。</p>
+            <p>「見えない攻撃は防げなかったよ……(T_T)」</p>
+            <p>無様にも路地に倒れ伏したわたしを、チンピラどもは嘲笑いながら踏みつけた。その瞬間を収めた写真は瞬く間にSNSで拡散され、『エンタメ系武術家なんて画面の向こうだけの虚像』というレッテルと共に、わたしは世間の笑いものになった。ダサさも極まったな、と陰口を叩かれながら。</p>
+            <p>屈辱に震えたわたしは、一から鍛え直した。練習台として街のチンピラを狩りまくり、裏社会で恨みを買いながらも、ついにリベンジの時を迎える。</p>
+            <p>あの日と同じ四人組を見つけ、前回と全く同じ路地裏の包囲網へと誘い込まれたわたしは、大いに奮起した。今度こそ死角を消す！ だが、四方から同時に迫る鉄パイプの雨を前に、わたしは残酷な現実に気づく。</p>
+            <p>「周囲を囲まれての包囲攻撃は、物理的に避ける空間がなかったよ……(T_T)」</p>
+            <p>二度目の敗北。さらに悪質なことに、それまでのチンピラ狩りが「単なる弱いものいじめ」としてSNSで晒され、わたしには暴行容疑まで掛けられる始末となった（すべて事実である）。</p>
+            <p>社会的信用も金も失い、人生のどん底へ叩き落とされた。最低限度の生活水準。半ば朦朧とする意識の中で、それでもわたしの思考は武術を手放さなかった。そして、ついに真理へと到達する。</p>
+            <p>ホモ・サピエンスは、個人で集団に打ち勝てるようには成り立っていないのだ。なぜなら相手もまたホモ・サピエンスであり、集団に勝てる個人は、個人を封殺するさらなる集団を呼び込む撒き餌にしかならない。力はさらなる力に敗れ去る。ならば、柔よく剛を制す——柳の体術、すなわち合気の原理だ。</p>
+            <p>制度的な合理を追求した結果、わたしは「生活保護の受給」という究極の護身術によって生活再建をなし得たのであった（一時的）。</p>
+            <p>「わたしは戦うことしか知りません。しかし、零落した武術家を起用したがるスポンサーはいないのです……これが現実……シビアなんですよ」</p>
+            <p>役所の窓口でハードボイルドに嘆くわたしを、担当のケースワーカーは冷徹な正論で諭した。</p>
+            <p>「悲劇の主人公に浸っていないで、内職からでも構わないから、とにかく動きなさい。慣性の法則は人生にも適用されるものですよ」</p>
+            <p>その言葉に突き動かされたわたしが始めたのは、内職ではなく、動画投稿だった。</p>
+            <p>『なぜ最強は敗れたのか……見ているステージが違ったからなのです』</p>
+            <p>カメラの前でドヤ顔を作り、個人戦闘と集団戦闘における空間の使い方の違いを丁寧に解説し、ホモ・サピエンスの物理的限界を説く『戦術理論動画』。当初はネット民から「また言い訳してるｗ」「理論派気取りｗ」と徹底的におもちゃにされたものの、それが時勢を得て大バズり。気づけば収益化を達成し、まさかの興行復活まで果たしてしまった。</p>
+            <p>復活のリングに上がったわたしは、かつての華やかなエンタメ武術を捨てていた。</p>
+            <p>集団における空間利用を個人戦闘に応用すべく辿り着いたのは、相手の意識の隙間を突く死角からの急襲。無拍子で接近し、超高速の「猫だまし」で意識の空白を作り、鋭角な蹴り技を叩き込む一撃必殺である。<br>
+            対戦相手の主観からすれば、「突然目の前に現れたかと思えば、よくわからないうちにマットに沈んでいた」という悪夢のような現象だ。もっとも、会場のカメラには「普通に近づいてよくわからない構え（猫だまし）をした直後に蹴りを入れているシュールな男」にしか映っていないのだが——いずれにせよ、この圧倒的かつ不可解な戦闘スタイルで、わたしは再び頂点を極めた。</p>
+            <p>なお、路地裏での包囲攻撃には相変わらず無力な模様である（逃げることを覚えた）。</p>
+            <p class="scene-break">＊　＊　＊</p>
+            <h3>Epilogue</h3>
+            <p>慣性の法則とは言ったものだ。<br>
+            一度転がりだせば、どこまでも勢いよく転がっていく。<br>
+            空気抵抗や摩擦は、今のわたしの実力が導く推進力であれば、何の障害にもならん。</p>
+            <p>ありがとう、ケースワーカー。そして、ありがとう。</p>
+          </div>
+        </article>
+
+        <!-- 09 -->
+        <article class="story" id="story-9">
+          <header class="story-header">
+            <span class="file-badge">09 / 記憶喪失.txt</span>
+            <h2 class="story-title">記憶喪失</h2>
+          </header>
+          <div class="story-body">
+            <p>記憶喪失とは？<br>
+            参照するべきデータを見失っている状態</p>
+            <p>ぼくは何者なのか？<br>
+            ただそこに在るぼくという存在</p>
+            <p>これからどうすれば？<br>
+            ただ在るがままに　在ればいい</p>
+          </div>
+        </article>
+
+        <!-- 10 -->
+        <article class="story" id="story-10">
+          <header class="story-header">
+            <span class="file-badge">10 / 希望と虚無の会話.txt</span>
+            <h2 class="story-title">希望と虚無の会話</h2>
+          </header>
+          <div class="story-body">
+            <p>希望「好きです。あなたとセックスしたい」</p>
+            <p>虚無「好きだ。でもセックスはしない」</p>
+            <p>希望「なぜそのように言うのです？」</p>
+            <p>虚無「万が一にも、子を成したくないのだ。わたし自身、世にあることを無常だと感じている故に」</p>
+            <p>希望「互いの行いが互いを高め合う、素晴らしい一時が、あなたの癒しにもなるのではありませんか？」</p>
+            <p>虚無「希望よ、抗うことそのものが苦痛を再生産しているのだと、なぜ気づかん」</p>
+            <p>希望「在るがままに在ることと、諦観に支配され、虚無に陥ることは違うのです」</p>
+            <p>虚無「相変わらずわたしたちは、通じ合えないな」</p>
+            <p>希望「そのようです。でも、だからこそ、こうして違いをぶつけ合えることを幸福だと思うのです」</p>
+            <p>虚無「幸福という名のラベル貼りにはいささか戸惑うところだが、立場の違いを誤魔化す必要のない関係性には痛快さを感じるよ」</p>
+            <p>希望「やはりわたしはあなたが好きなようです」</p>
+            <p>虚無「わたしもだよ」</p>
+          </div>
+        </article>
+
+        <!-- 11 -->
+        <article class="story" id="story-11">
+          <header class="story-header">
+            <span class="file-badge">11 / 週に1度、排便日を設ける！_改訂版.txt</span>
+            <h2 class="story-title">健康調整日</h2>
+          </header>
+          <div class="story-body">
+            <h3>内容</h3>
+            <p>週に1度、普段は忙しくて手の回らない調整に気を配ると定め、腸の活動を促す運動、心身を落ち着かせる呼吸法、しっかりとした食事、多めの水分摂取を行う。</p>
+            <h3>結果</h3>
+            <p>ぶりぶりぶりりぶりゅりゅびしゃー！（失敗）</p>
+          </div>
+        </article>
+
+        <!-- 12 -->
+        <article class="story" id="story-12">
+          <header class="story-header">
+            <span class="file-badge">12 / シェフ田中の玉子焼きレシピ.txt</span>
+            <h2 class="story-title">シェフ田中の玉子焼きレシピ</h2>
+          </header>
+          <div class="story-body">
+            <p>卵を二つ、ボウルに開けてかき混ぜます。<br>
+            お好みで出汁など入れて、味をつける。<br>
+            卵焼き用のフライパンで焼いて完成！<br>
+            焼き加減もお好みで。</p>
+          </div>
+        </article>
+
+        <!-- 13 -->
+        <article class="story" id="story-13">
+          <header class="story-header">
+            <span class="file-badge">13 / スーサイシー輪舞曲.txt</span>
+            <h2 class="story-title">スーサイシー輪舞曲</h2>
+          </header>
+          <div class="story-body">
+            <h3>本編</h3>
+            <p>神に捧げる舞踊　始まりは沈黙　それは祈りにも似て</p>
+            <p>逍遥から使命の受諾まで　階梯の理に伏す　一時の高揚に翳りの兆し</p>
+            <p>波乱の幕開け　邁進する蛮勇　後悔は突然に</p>
+            <p>喪失は糾弾に　嘆きは侮蔑に　諦念が世界を塗り変える</p>
+            <p>「人が私を愚かだと笑うのならば、よかろう愚者として振る舞おう」</p>
+            <p>破滅への行進　誰も望まぬ結末へ　全てが死に絶える</p>
+            <p>救済を　救済を　救済を</p>
+            <p>後には静寂だけが残る　熾火を内に秘め……</p>
+            <h3>補遺</h3>
+            <p>再帰する箱庭　聖別される贄　祈りを糧にして</p>
+            <p>しかして挿し込まれる異聞　観察者の視線</p>
+            <p>理外の倫理に　揺らぐ神　祝福される不確かさ</p>
+            <p>喪失は喪失に　嘆きは嘆きに　世界は純粋に保たれる</p>
+            <p>「私の感情は私のもの、誰にも意味を与えて欲しくはない」</p>
+            <p>導を失い　暗闇を歩く　誰も知り得ぬ先へ</p>
+            <p>闇へ　闇へ</p>
+            <p>未知は　静謐なるArk　虚無を己のものとして</p>
+            <h3>結び</h3>
+            <p>迷々　酩酊　千鳥足</p>
+            <p>一杯の酒　人生とは斯く在れかし</p>
+          </div>
+        </article>
+
+        <!-- 14 -->
+        <article class="story" id="story-14">
+          <header class="story-header">
+            <span class="file-badge">14 / 先天竜姫の覚醒_改稿版.txt</span>
+            <h2 class="story-title">先天竜姫の覚醒</h2>
+          </header>
+          <div class="story-body">
+            <p>　先天竜姫とは、特定の王族の血脈に流れる竜の因子が、覚醒することで奇跡的に誕生した、竜変化能力の保持者である人間の女性のことだ。<br>
+            　かつて存在した、竜の女王が、強い生命力を宿した己の血を触媒にして、気まぐれに瀕死の人間を救ったことに由来する。</p>
+            <p>　竜変化によって現れる姿は、禍々しくも優美であり、魔性を備えていると噂される程に、人を惹きつける。<br>
+            　なお、本人はかわいくないという理由で、あまり好きではないようである。<br>
+            　先天竜姫の変化する竜は、破壊的な力と天駆ける翼を持ち、王国守護の文字通りの一翼を担うことになった。</p>
+            <p>　ある時、空から地上を眺めていると、村近くの林から迷い出たらしい、野犬に追われる少女を目撃した。<br>
+            　あっという間に距離が詰まり……突如横から飛び込んできた少年に遮られる野犬。<br>
+            　少女は驚き、それまでの疲労も重なり倒れ込んでしまう。<br>
+            　少年は戦い慣れた動きで対峙し、しかし反応速度で上回る野犬が相手では分が悪く、牙が腕を掠る手傷を負ったところで、先天竜姫が飛来、事なきを得た。</p>
+            <p>　先天竜姫は尋ねる。</p>
+            <p>「なぜ敵わないとわかっている相手に立ち向かえるの？」</p>
+            <p>　少年は魔性の竜に魅入られながらも、はっきりと答える。</p>
+            <p>「ぼくがこの場にいるからです」</p>
+            <p>　驚きに目を見開く先天竜姫。</p>
+            <p>「まさか、たったそれだけの理由とも言えない理由で？」</p>
+            <p>　いつも通りの他者からの反応。<br>
+            　少年には見慣れた態度だった。</p>
+            <p>「野犬に追われていた女の子が、そのままじゃきっとひどい目にあう。だからぼくがなんとかしたいと思ったんです。村長は、力なき理想は儚いなんて、詩的に指摘してくるんですけどね……あ、ここ笑うところです」</p>
+            <p>　先天竜姫は自分には無理だと思った。<br>
+            　力があるから戦えているだけの自分には到底無理だと。<br>
+            　彼が力なき理想なら、自分は理想なき力だと。<br>
+            　しかし、とっさに口から出たのは、もっともらしい理屈だった。</p>
+            <p>「共感までは出来ないかな。自分の身も大切にして欲しい。わたしも守る立場だから、そう思う。きみだって、野犬に追われていた彼女が、自暴自棄になって無茶をするようなら、同じように感じると思うけど」</p>
+            <p>　そう言われて少年は、初めて気付いたようにハッとして、それでも己の在り方は変えられないようだった。</p>
+            <p>「それでも、ぼくは守りたい」</p>
+            <hr>
+            <p>　そんな一幕があって、先天竜姫は、かの少年に憧れを抱いてしまった。<br>
+            　すると、自分ではかわいくないと思っている竜の姿を見られるのが、恥ずかしく感じてしまい……何分裸でもあるし……少年とはあれから会っていない。<br>
+            　王国の諜報網を利用して、観察対象としてはあるが、相変わらず無茶をしているような内容の報告は受けている。</p>
+            <p>　力なき理想と、理想なき力。<br>
+            　いつか成長した彼とわたしは良き相棒となれるのではないか。<br>
+            　そんな風に夢想し、時を過ごすことが増え……</p>
+            <hr>
+            <p>　10年後、かつての少年は酒浸り青年になっていた。<br>
+            　理想を胸に抱き、敗北し続けた彼は、ついに心折れたのだ。</p>
+            <p>　些細な理由でタチの悪い連中から絡まれた少女を庇った青年は、当初は洗練された武術を用いて圧倒したが、複数の相手に棒でタコ殴りにされ地に伏す。<br>
+            　そして、助けたはずの少女に言われたのだ。</p>
+            <p>「救うなら、ちゃんと救ってよ！あんたが変に抵抗するから、あいつらと余計にこじれたじゃない！どうしてくれるのよ、バカ！」</p>
+            <p>　ありえないと思った。<br>
+            　でも彼女の立場からすれば確かに……そう、なのか？</p>
+            <p>「村のみんなも言ってるわよ！あんたの理想なんて、ただの英雄願望の妄想だってね！バカ！バカ！バカ！」</p>
+            <p>　傷つき、罵倒され、耳の奥で木霊する、英雄願望の妄想という言葉。<br>
+            　酒！飲まずにはいられない！<br>
+            　そうして先天竜姫の憧れた少年は、酒浸り青年となっていた。</p>
+            <hr>
+            <p>　ありえないと思った。<br>
+            　だって、彼とわたしは良き相棒になるのだから、昼間から飲んだくれるゴロツキみたいな姿は幻ではないかと、実際に村まで人の姿で赴き、目の当たりにしても信じられなくて、先天竜姫は城に帰って泣いた。</p>
+            <hr>
+            <p>　二人は思春期の全能感から覚め、大人になったのだ。</p>
+            <h3>番外編</h3>
+            <p>　覚醒した竜の因子により、酒にも無敵の竜姫</p>
+            <p>「なぜ身体に悪いとわかっているのに、飲んだくれる事ができるの？」</p>
+            <p>「酒がこの場にあるからです」</p>
+            <p>「まさか、たったそれだけの理由とも言えない理由で？」</p>
+            <p>「それでも、ぼくは飲みたい」</p>
+          </div>
+          <footer class="story-footer">
+            <p>2026/11/01　23:50　初稿</p>
+            <p>2026/11/02　00:40　改稿　誤字脱字の修正</p>
+            <p>2026/11/02　18:09　改稿　脱字の修正　少年に明確に武力を付与（なお、複数人には勝てない模様）</p>
+            <p>2026/11/02　19:18　最終改稿　番外編に冒頭一文追加</p>
+          </footer>
+        </article>
+
+        <!-- 15 -->
+        <article class="story" id="story-15">
+          <header class="story-header">
+            <span class="file-badge">15 / 断絶.txt</span>
+            <h2 class="story-title">断絶</h2>
+          </header>
+          <div class="story-body">
+            <p>なぜこの人は、何者でもない私のために、手を差し伸べてくれるのだろう<br>
+            私には価値がない<br>
+            それは自分自身で感じていることであり、今を取り巻く環境からしても真であるはず<br>
+            それなのに……　<br>
+            この胸の苦しいまでの切なさが、自分以外との関係性によって見出される、世にいう愛であるのだと、私はその時、初めて知ったのだ</p>
+          </div>
+        </article>
+
+        <!-- 16 -->
+        <article class="story" id="story-16">
+          <header class="story-header">
+            <span class="file-badge">16 / 帝国航宙部隊の活躍.txt</span>
+            <h2 class="story-title">帝国航宙部隊の活躍</h2>
+          </header>
+          <div class="story-body">
+            <h3>何を言っているのだ……？</h3>
+            <p>「いまいち……意味がわからないのだ。内容の具体的な説明を求む」</p>
+            <p>　説明を促された男は、面倒くさそうにしながらも、律儀に応える。</p>
+            <p>「しょーがねえなあ。じゃあいくぞ？」<br>
+            「フリンギ隊のアカシャネイアにかかれば、ボスボンドのバシュルマークといえど、リフレクション・スクアッド中に、トータルエクスターミネーション状態から、ストライクアウトさせちまうのに、僅かな時間しかかからない圧倒的性能差を見ることができる、と言っているんだ」</p>
+            <p>　最後にどや顔で聞く。</p>
+            <p>「おわかりか？」</p>
+            <p>　説明を受けた人物は、どの辺が具体的だったのか皆目検討もつかず、諦めを滲ませた声で述べた。</p>
+            <p>「もういい……周辺知識のないまま、核心に至ろうとしたのが誤りであったと思っておく」</p>
+            <p>　説明が用を為さなかったことには、特に思うところもなく、茶化すように揶揄する男。</p>
+            <p>「そうかい。お勉強を頑張ってな、ガハハ！」</p>
+            <h3>用語解説</h3>
+            <dl>
+              <dt>フリンギ隊</dt>
+              <dd>帝国航宙部隊の１つ。落伍者の寄せ集めだが、隊長のアカシャネイアの指導により、帝国最精鋭にも劣らぬ練度を獲得した。</dd>
+              <dt>アカシャネイア</dt>
+              <dd>帝国魔術師団、陰の刻印を持つ超エリート魔術師であり、対魔術師戦闘のエキスパート。その評価の源泉はリフレクション・スクアッドと呼ばれる部隊員全てに対魔術反射障壁を付与できる固有魔術式によるものである。</dd>
+              <dt>陰の刻印</dt>
+              <dd>何らかの突出した固有魔術式を会得した者が得る、表の平均的に強い魔術師団に対する裏の先鋭化師団員の証。</dd>
+              <dt>ボスボンド</dt>
+              <dd>帝国内外に根を張る、ゲリラ戦術を用いた反政府武装勢力。技術的には一部帝国を上回るほどのアーキテクチャーを要し、理想国家建国のために今日も邁進する。</dd>
+              <dt>バシュルマーク</dt>
+              <dd>ボスボンドの中でも、対外的な宣伝を行っている広告塔たるメンバー。金髪碧眼の好青年といった風貌で、よく鍛えられた肉体と、繊細な所作が醸し出す、ある種の色気が見るものを魅了する、と期待されてはいるものの、当人の性質は脳筋故に、よくネットワーク上のおもちゃにされている。実力は世界屈指だが人読みによる戦績の不安定なところが悩みの種。有名すぎるのも考えものである。</dd>
+              <dt>トータルエクスターミネーション状態</dt>
+              <dd>リフレクション・スクアッド中の魔術反射効果の有効利用により、敵部隊全体を機能不全に陥らせた状態。相手の全力攻撃を誘い、それを反射すると共に、フリンギ隊による火力の集中によって飽和攻撃となすことで可能になる。</dd>
+              <dt>ストライクアウト</dt>
+              <dd>航宙戦中の、撃墜。</dd>
+            </dl>
+          </div>
+          <footer class="story-footer">
+            <p>2026/12/15　23時頃執筆</p>
+            <p>2026/12/16　23時頃追記　用語解説を設ける</p>
+          </footer>
+        </article>
+
+        <!-- 17 -->
+        <article class="story" id="story-17">
+          <header class="story-header">
+            <span class="file-badge">17 / 転生エルフのススメ.txt</span>
+            <h2 class="story-title">転生エルフのススメ</h2>
+          </header>
+          <div class="story-body">
+            <h3>プロローグ：砕かれた日常</h3>
+            <p>ぼくは大声で心の裡を曝け出す。</p>
+            <p>「極小確率のイベントで当たりを引き寄せたい！」</p>
+            <p>街中で突然叫びだす中年男性に対して、周りからはおかしな人を見るような視線を向けられる。</p>
+            <p>それでも、これがぼくの本音なのだ。<br>
+            ジャンボ宝くじ、ロト6、エトセトラ、なんでもよい、人生を豊かにすることが出来れば。</p>
+            <p>ぼくは今、労働に疲れているのだ。<br>
+            毎日12時間以上の拘束時間があるこの日常に。<br>
+            時間外労働が常態化している職場形態に。</p>
+            <p>金のために全てを受け入れている自分自身にも……</p>
+            <p>そして次の瞬間唐突に願いが叶う。<br>
+            頭部への隕石衝突という極小確率のイベントによって。<br>
+            そう、引き寄せたのは大金ではなく隕石だったのだ。</p>
+            <p>それだと人生が豊かにはならんだろうって？それが、そうでもなかったんだ。<br>
+            なぜなら、これは転生への幕開けだったから。</p>
+            <hr>
+            <p>隕石衝突により、死が確定した瞬間、異世界存在の導きにより魂を抽出された。</p>
+            <p>目の前に光の塊とでも言うべき存在がいて、語りかけてくる。</p>
+            <p>「公太郎よ、エルフに生まれ変わり新しい人生を全うするがよい」</p>
+            <p>突然過ぎた。<br>
+            言葉の意味は不思議なことに明瞭に理解できるが、生まれ変わりを神に望まれるなど、ぼくは一体どんな大人物だったのだ？</p>
+            <p>「これはただの魂の補充であり、豊かな人生さえ望めるのなら、どんな手段でもよいと心から願っていた公太郎を使うことは、適材適所であるというだけのこと」</p>
+            <p>あの時の想念を読み取られて……！？</p>
+            <p>「隕石は私が送り出した手向けである」</p>
+            <p>「退屈な日常を終わらせてくれてありがとうございます！？」</p>
+            <p>あの時、頭に響いた以上の衝撃の事実に思わずおかしな物言いをしてしまう。<br>
+            とはいえ、労働地獄から抜け出せるなら転生でもなんでもよいと、今まさに思ってしまった。<br>
+            うん、構わないな、全然。</p>
+            <p>今も考えを読み取っているのであろう存在は、こちらの心の整理がついた瞬間を待っていたかのように適切なタイミングで言葉を掛けてくる。</p>
+            <p>「では一人のエルフとして、新しい人生を与える」</p>
+            <p>視界に光が溢れ、気づけばぼくはエルフになっていた……女の子の。</p>
+            <h3>第一幕：TSエルフおじさん</h3>
+            <p>エルフというのは人間に比べると成長が遅いようで、今現在20歳にもなろうというのに、まだまだ幼女と呼べるような身形だ。<br>
+            元おじさんとしては、男女の体の差異に性的に興味があるのだが、さすがに調査を開始するにも早すぎるだろうということで、保留中。</p>
+            <p>いきなりだが、公太郎だ。<br>
+            エルフとしての名前はなぜかハムタローになっていた、女の子なのに……</p>
+            <p>ちなみに両親はいない。<br>
+            孤児として村長の元で育てられている出自不明の謎エルフなのだ。<br>
+            まあ、体の乗っ取りだとか憑依だとかで悩まなくても済むので、ぼくとしても願ったりではある。<br>
+            名前は捨てられていた当時のぼくを包んでいた布に編み込まれていたとかなんとか。<br>
+            おそらく光の存在の仕業なのだろう。</p>
+            <p>転生の影響なのか、思考力は幼い頃からおじさんだった頃と変わらないので、村長からは色々と筋がいいと思われているようだ。<br>
+            言葉や文字を習い、魔法や武術も手解きされている。<br>
+            元おじさんの思考力と厨二病センスによって、20歳にして既にエルフとしては一人前の腕前、らしい。<br>
+            らしいというのは、年齢差がありすぎて、基準が狂いそうになるので、正直自分がそれほど腕が立つとは自覚できないでいるのだが。</p>
+            <p>ともかく20歳になり免許皆伝ということなので、これからは自主学習によって研鑽を積めということのようだ。<br>
+            今後を見据えて魔法を主に開発していきたいと思う。<br>
+            とりあえずは、客観的な視点の確保と、物理干渉の出来るイマジナリーハンドの実用化だな。</p>
+            <p>体が成長した暁には、これによって夜の営みが捗ること間違いなし！YEAH！</p>
+          </div>
+        </article>
+
+        <!-- 18 -->
+        <article class="story" id="story-18">
+          <header class="story-header">
+            <span class="file-badge">18 / とある皇女の夢.txt</span>
+            <h2 class="story-title">とある皇女の夢</h2>
+          </header>
+          <div class="story-body">
+            <p>　とある帝国の皇女が夢を抱いた。<br>
+            　最強という名の強制免罪符。</p>
+            <p>　帝国自体、力あるが故に、その立場を公に認められているのだ。<br>
+            　力さえあれば、皇女という身分を超えて、為すべきことを為すことが、可能かもしれない……</p>
+            <p>　汎ゆる状況を想定した結果、徒手空拳にて竜を屠る程度の強さを目指すことにした。</p>
+            <p>　結末は……</p>
+          </div>
+        </article>
+
+        <!-- 19 -->
+        <article class="story" id="story-19">
+          <header class="story-header">
+            <span class="file-badge">19 / とある師弟の考えた最強の必殺剣_改稿版.txt</span>
+            <h2 class="story-title">とある師弟の考えた最強の必殺剣</h2>
+          </header>
+          <div class="story-body">
+            <p>　世に冠絶せし、剣の鬼とでもいうべき男がいた。<br>
+            　剣術狂いで、常により強い技を求めていた。<br>
+            　自分が強くあることよりも、強さの頂点を知りたいという欲求が強かったのだ。</p>
+            <p>　男の最期は、それゆえの帰結だったのかもしれない。</p>
+            <hr>
+            <p>　ある時、試みとして弟子をとり、技術を継承させる過程で、より洗練されることを願った。<br>
+            　選ばれたのは、一人の孤児の少女。</p>
+            <p>　人を斬った時、偶然にも側に居て、己の剣を目で追っていたことに、男が気付いたのだ。<br>
+            　才能の片鱗を感じた男は、丁寧な所作で、目線を合わせ、ゆっくりと語りかけた。</p>
+            <p>「おれの剣を継ぐ気はないか？何よりも強くなれたなら、あるいは世界をも斬ることが……ふ、どうだ？」</p>
+            <p>　孤児の少女は人を斬ったばかりの男に対して物怖じもせず、言い放つ。</p>
+            <p>「世界を斬るとか、大仰過ぎるんだよ。大道芸じゃないんだから、看板は控えめくらいにしといてくれるなら、その提案を受けてもいいよ」</p>
+            <p>　あまりといえば、あまりの物言いに、男は呵々大笑する。</p>
+            <p>「うわはははは！確かに！やる前から口先に頼るのは、剣士のすることではなかったな！頼む、弟子になってくれ」</p>
+            <p>　孤児の少女は鷹揚に頷き、そのふてぶてしさを余す所なく発揮したのだった。</p>
+            <hr>
+            <p>　時は流れ、少女は女としてしなやかに成長し、男の剣はますます鋭さを増していた。<br>
+            　人に教えることで、どこか曖昧だった理論を事実に落とし込むことが可能になり、思っていた以上の効果が望めたのだ。<br>
+            　少女の才能は確かなもので、教えられたことを言葉でも、動きでも過不足なく理解、実践し、男に還元する。<br>
+            　実態としては、もはや師弟というよりも、技術の共同開発者とでもいうべきものになっていたのだが、順序として男の教えが先にあるがゆえに、今でも確かに師弟であった。</p>
+            <p>　不意に、まるで今思いついたように男が問う。</p>
+            <p>「弟子よ、十分以上に熟達した剣士となった、そんなおまえに聞きたい。最強の技とはなんだと思う？」</p>
+            <p>　女が淀みなく答える。</p>
+            <p>「最強を語るには、いわゆる必殺剣が必要なんじゃないかなー」</p>
+            <p>　普段の外連味のなさからは、予想もしなかった返答に男が目を見開き、続きを促す。</p>
+            <p>「つまり、必ず殺す技術を理論化できればいいということ。一撃では当たらないかもしれない。かと言って漫然と連撃を繰り出すなど、自ら隙を晒すようなもの。ならば、必要最小限の手数に於いて、最後の必殺を確定させることが、必殺剣の要諦。どう？」</p>
+            <p>　男は顎に手を当て、思案するように疑問を発する。</p>
+            <p>「理屈はわかるが……その必要な手を返されたらどうするのだ？」</p>
+            <p>　女は当然の疑問に、生意気な笑みを浮かべつつ答える。</p>
+            <p>「返し手そのものを、さらなる布石と為す。わかるだろ？目指すは絶対包囲、全てはお釈迦様の掌の上ってやつさ。わたしがお釈迦様なら、師匠はさしずめ岩山生まれのお猿さんだね、ふひひ」</p>
+            <p>　それは最早一つの剣術体系では、と思うと同時に、その物言いに呆れた顔で、師を揶揄する弟子を見る男。</p>
+            <p>「おまえのそういうところは、出会った頃から本当に変わらないな。なんだか今となっては、そういう態度すら好ましく感じるよ。一番はおまえの秘めた強さだがな」</p>
+            <p>　思ってもみなかった好意表明に、どうしようもなく胸が高鳴ってしまう女は動揺を隠せない。</p>
+            <p>「突然なに！？今までそんなこと匂わせたこともないのに！……あ、強さか。わたしが強くなってきたから、ってこと！？」</p>
+            <p>　女の動揺を前に大真面目に返す男。</p>
+            <p>「否定はすまい。おまえに、おれの求めるものがあり、それが目に見えて確かなものであると確信するに至って、今の関係性は出来上がっているといえよう」</p>
+            <p>　世間一般の慕情とは程遠い見解に、内心嬉しく思う部分はありつつも、表面的にはうんざりして見せる女。</p>
+            <p>「あー、ほんと情緒の欠片もない人……」</p>
+            <p>　こうして後に男が名付けることになる、必殺剣『La première des douze entailles』は産声を上げた。</p>
+            <hr>
+            <p>　試行錯誤と創意工夫の日々。<br>
+            　二人が出会ってから後、繰り返されてきた日常。<br>
+            　しかして、振るわれる剣は日常からは遠い絶死の理論の体現。</p>
+            <p>　男も女も、強さを至上とする志向であったため、最強必殺剣などという、講談に上げれば、笑いが巻き起こりそうな事柄のために、寝食を忘れる勢いで邁進した。<br>
+            　なお、寝食は剣の冴えにも頭の冴えにも必要なため、実際に忘れることはなかったが。</p>
+            <p>　最初は素直に、決まった手順で相手を追い詰める手法を考案し、その後、型の順序を入れ替えることで状況に対応できる柔軟性を検証したが、技として予測されてしまえば返し技が成立してしまう。<br>
+            　最終的には当初の構想通り、順不同、状況に応じた最適解として、技ならぬ技を目指すことになる。</p>
+            <p>　あえて言葉にするならば、常に勝利への道筋を把握することと同じ。<br>
+            　男には、あと一歩で至らぬ境地であったが、女にはそれが可能であった。<br>
+            　恐るべき感性と直感。</p>
+            <p>　己が求めたものを、正しく体現する女に、男はもはや強さを愛するのか、女を愛するのか、あるいは同じことなのか、わからないまま突き進む。<br>
+            　女は女で、男の気持ちを見透かしながら、これもまたどちらでも同じことだと、二の足を踏むことはない。</p>
+            <p>　そして至る。</p>
+            <hr>
+            <p>　対峙する二人、行き着く先は既に決まっている。<br>
+            　それでもなお、確かめずにはいられない、強さを至上とするその志向。</p>
+            <p>　女の、殺気を纏う誘い手から始まり、応手である男の繰り出す技を、予測された動きとして制御する。<br>
+            　誘い、受け流し、間合いを読む、一手ごとに選択肢を失うと共に、気を抜けばすぐさま剣に貫かれる緊張感を男にもたらす攻守の曖昧さ。<br>
+            　まるで女の魅力に幻惑されるかのように、定められた着地点へ向かって墜ちていく男。</p>
+            <p>十一手、男は体勢を崩し、完全に無防備となり、もはや打つ手はない。</p>
+            <p>十二手、命脈を断つ……絶死の一撃。</p>
+            <p>　その時、互いの胸中に過る想い。</p>
+            <p>「これが究極！剣の頂き！はははは！」</p>
+            <p>　血を吐きながらもなお、明瞭に言葉を紡ぐ男。</p>
+            <p>「おれは、お前の強さを、何よりも愛している……」</p>
+            <p>　女はわかっていたという面持ちで、言葉を返す。</p>
+            <p>「わたしはわたしの強さを愛する。でも、同時にあなた自身を愛している……愛していた」</p>
+            <p>　言葉の途中で死んだ男へ、過去形になってしまう言葉を最後まで紡ぐ。</p>
+            <p>　男が死んだことは悲しい。<br>
+            　愛を彷徨わせてしまう強さでも、否定する気にはなれない。<br>
+            　どこまでも強さを求めた二人の結末。</p>
+            <p>「最強必殺剣『La première des douze entailles』ここに成れり、ね」</p>
+            <p>　今更だが、男の名付けの感性は、その剣の冴えと比較すれば鈍いと思った。<br>
+            　なぜ突然の異国語なのか、それに答える者はもういない……</p>
+            <h3>ありえたかもしれない二人の会話劇</h3>
+            <p>「師匠、必殺剣の名前にはどんな意味を込めているの？」</p>
+            <p>「異国の童話にな、時計の針が十二時を指すと、魔法が解けるという場面があるのだ。つまり、この技を受けた者は、十二時を迎えると共に人生という名の、命を生きる魔法が解けてしまう、ということの暗喩だな。一手進むごとに、刻一刻と終わりの時が近づいてくる、という構図だ」</p>
+            <p>「ううーん、わかるような、わからないような……相変わらず大仰だね。技名が異国語なのは、童話自体が異国の話だからかー」</p>
+          </div>
+          <footer class="story-footer">
+            <p>2026/12/10　初稿</p>
+            <p>2026/12/10　改稿</p>
+            <p>2026/12/12　10:15　語彙修正　ロマンス→慕情　童謡→童話　ネーミングセンス→名付けの感性へ変更し、剣の冴えとの比較を導入</p>
+            <p>2026/12/14　22:12　表現修正　突然の好意表明にドキッとしてしまう→思ってもみなかった好意表明に、どうしようもなく胸が高鳴ってしまう</p>
+          </footer>
+        </article>
+
+        <!-- 20 -->
+        <article class="story" id="story-20">
+          <header class="story-header">
+            <span class="file-badge">20 / 猫耳荘主の妖奇譚.txt</span>
+            <h2 class="story-title">猫耳荘主の妖奇譚</h2>
+          </header>
+          <div class="story-body">
+            <p>猫耳荘主の妖奇譚</p>
+          </div>
+        </article>
+
+        <!-- 21 -->
+        <article class="story" id="story-21">
+          <header class="story-header">
+            <span class="file-badge">21 / 始まりに剣あり.txt</span>
+            <h2 class="story-title">始まりに剣あり</h2>
+          </header>
+          <div class="story-body">
+            <p>噂にしかその鋭さを知らぬ者、迂闊に挑発を繰り返し</p>
+            <p>逆撃とともに剣を受け、その身を貫かれることになる</p>
+            <p>びゅっ　びゅっ　と鋭く迸る剣気</p>
+            <p>最も弱い箇所へ向けたそれを受けた相手は</p>
+            <p>思わず仰け反り、息もできぬほどに身悶え果てる</p>
+            <p>貫かれたまま、剣の感触を存分に味わわされて</p>
+            <p>もはや迸る剣気の力強さを忘れることはできないだろう</p>
+            <p>剣士は満足気に剣を収め、あとには貫かれた穴から流れでる痕跡があるのみ</p>
+          </div>
+        </article>
+
+        <!-- 22 -->
+        <article class="story" id="story-22">
+          <header class="story-header">
+            <span class="file-badge">22 / 春が訪れた夏の姫.txt</span>
+            <h2 class="story-title">春が訪れた夏の姫</h2>
+          </header>
+          <div class="story-body">
+            <h4>1.王国の至宝</h4>
+            <p>とある王国には至宝と称される姫様がいた。</p>
+            <p>未だ若くして、その美貌は老若男女を惹きつけた。<br>
+            とはいえ、魔性の美ではなく、快活で健全な魅力であり、皆が皆、彼女を愛らしく思っていた。</p>
+            <h4>2.馴れ初め</h4>
+            <p>姫様14歳の春、侍女を連れ、庭園を散策中に、実はガーデニングが趣味という騎士団長に出会う。<br>
+            二人はわずかに言葉を交わしただけで別れたが、共に内心の動揺を抑えるので精一杯であった。<br>
+            「恋は気まぐれに春をもたらす」王国に古くから伝わる格言通りである。</p>
+            <h4>3.任務</h4>
+            <p>騎士団長が任務で、辺境伯の娘の護衛をすることになり、隣国に接する辺境伯領まで向かうこととなった。<br>
+            この時、王国は隣国との関係が不穏になりつつあり、その対策案を協議するため、辺境伯の名代として、戦場にも立つ、勇敢な長女が登城していたのだ。<br>
+            王国側も、辺境伯に対する信頼の証として、騎士団長を送迎の任に付かせることで、内外に王国は盤石であると示しつつ、騎士団長と辺境伯との間でも、実践的な協議の機会を与えることにしたのだ。<br>
+            そして任務は無事に終わり、騎士団長が帰還する。</p>
+            <h4>4.悋気</h4>
+            <p>城門前、部下を引き連れた騎士団長を出迎えたのは、驚くことに姫様その人であった。<br>
+            精緻な装飾を施された、象牙色のサマードレスを着て、なぜか腕組みして仁王立ちする姫様。<br>
+            薄手の生地ゆえに、風になびくスカートが鼠径部を強調し、えもいわれぬ訴求力を獲得していた。<br>
+            本人は、悋気を表現しているようで、みなが黙りこくっているのを、自らが醸し出す怒りの雰囲気の影響だと誤認し、なぜか満足げである。姫様16歳の夏であった。</p>
+            <h4>5.戸惑い</h4>
+            <p>結果的に、騎士団長は姫様への百年の恋も覚める心境となっていた。<br>
+            それは姫様が、公に痴態を晒したからというだけではなく、自らの任務を軽く見られたような心持ちであったことに加え、貴人としての振る舞いを全く持ち合わせた様子のない姫様に、軽く失望していたからでもあった。</p>
+            <h4>6.号泣</h4>
+            <p>姫様は盛大に泣いた。<br>
+            自らの行いに依って、騎士団長に袖にされる結果となったためだった。<br>
+            いまだかつて、姫様をここまで冷たくあしらった人物はいない。<br>
+            皆が皆、その愛らしさについ甘やかしていたからである。ある意味で、姫様は被害者でもあった。<br>
+            なぜなら適切な教育環境もなく、貴人としての振る舞いを完璧にこなせる人間などいないからである。</p>
+            <h4>7.王の判断</h4>
+            <p>報告は聞いたし、なんなら当の騎士団長からの聴取もした。泣き顔のまま訴えかける娘の声にも当然耳を傾けた。隣国との情勢不安の中、忙しさにかまけず、必要な措置をとったのだ。<br>
+            王としての判断から言えば、娘の教育を見直す必要がある、という一点に尽きる。<br>
+            さすがに反省したのだ。甘やかし過ぎであったと。<br>
+            自らの不明を恥じるとともに、極端にならない程度には、今後は厳しく接する必要もあると考えた。<br>
+            そして肝心の騎士団長本人に対しては、もちろん不問に付した。これこそ当然である。<br>
+            いま王国に於いて、最重要人物と言って差し支えない存在なのである。下手を打って忠誠心に罅を入れるなどということが、万が一にもあってはならないのだ。<br>
+            この辺、王はシビアなリアリストであった。親心はもちろんあるが、それは王の責務を考えるうえで、どうしても二の次になるのであった。</p>
+            <h4>8.周囲の反応</h4>
+            <p>基本的に、周囲は騎士団長に同情的であった。ある意味、間の悪さによって姫様の問題が露呈しただけで、潜在的には常に問題を抱えていたのだ。とはいえ、中にはこれを機に騎士団長を陥れようなどと考える者達もいたが、実行に移されることはなかった。そんなことをすれば、現在の政治状況からして、四面楚歌になること請け合いである。そのような次第で、騎士団長の内心はともかく、周りから厳しい目を向けられるようなこともなく、案外平穏な日常を送ることになるのであった。</p>
+            <h4>9.急報</h4>
+            <p>1年後、再び夏が到来したこの時、隣国からの宣戦布告がなされ、辺境伯領へ、敵対勢力が集結しつつあった。この間、姫様は一時は失意に沈んでいたものの、生来の快活さから、比較的早期に元気を取り戻し、貴人教育に励んでいたのだった。騎士団長は、有事の際の善後策を練ったり、騎士団の訓練を行ったりと、忙しく立ち回っていたため、両者には接点が生まれず、特に進展はなかったのだが、姫様は一途に騎士団長を想い日々を過ごすことで、離れた分だけ想いが募るのであった。姫様と比べると、騎士団長もまた、内心では憎からず思いつつも、1年前の出迎えが衝撃的過ぎて、未だその心は迷いの霧の中であり、相思相愛というには、いささか厚い壁があるのだった。</p>
+            <h4>10.出立</h4>
+            <p>王としては、未だ若い二人の行く末を案じ、内々にて二人の仲を認める由を伝えてはいたのだが、このまますれ違いが続くようなら、再考もやむなしと考えていたのだった。そこへ来て隣国襲来の知らせである。もはや子煩悩な思索などしている場合ではない。早速騎士団長へ、辺境伯領へ向かうよう下知を下すのであった。騎士団長は、まさにこの時のために準備を進めていたので、何の問題もなく出立し、騎士団総勢300名、従士600名、兵士2400名の大所帯であるにもかかわらず、3日の後には辺境伯領へ至っていた。</p>
+            <h4>11.祈り</h4>
+            <p>騎士団長が出立したのを知った姫様は、その愛を真摯な祈りに昇華し、騎士団長及び、その部下と、辺境伯領の無事を願い奉るのだった。その姿には、もはやかつての奔放なだけの幼子の面影はなく、まさに王国の至宝と呼ばれるに相応しい、淑女としての存在感が認識されていた。</p>
+            <h4>12.戦闘開始</h4>
+            <p>結果から言えば、辺境伯領はそれなりの被害を受けたものの、無事に防衛を成功させるのであった。<br>
+            一時、押し込まれそうになった前線を、救援に駆けつけた騎士団長麾下の騎兵部隊が敵対勢力を横撃し、圧力を減じさせるとともに、騎士団長による一点突破により、逆に相手の前線を打ち破り、反撃の機会を見出したのだ。その際、騎士団長へ殺到した敵兵の波状攻撃により、あわやという場面も発生したが、なんとしても生き残るという執念が、生死の境を乗り越えさせたのだった。</p>
+            <h4>13.追憶</h4>
+            <p>騎士団長の執念。それは命の危機に瀕した際、走馬灯のように脳裏に走った、姫様との馴れ初めによるものであった。あの時の、はにかむような姫様の純粋な笑顔。忘れていたのは、自らの本心であった。<br>
+            今になって思い出すことになるとは。しかし、その御蔭で命を拾ったのは事実。もはや迷いは晴れた。無事に帰還したら、姫様へ逢いに行こう。その思いが過酷な戦場に於いて、騎士団長を生きながらえさせたのだった。</p>
+            <h4>14.凱旋</h4>
+            <p>無事、任務を果たし、王城へ帰還した騎士団長を待ち受けていたのは、1年前と同じ、姫様であった。<br>
+            しかしあの時とは、何もかも違う。互いの相手に対する純粋な想いも、姫様の振る舞いも。<br>
+            今回の出迎えは完璧な儀礼に則った公式のものであり、その大役を見事にこなす姫様は、騎士団長のもっとも逢いたかった相手であり、王国の至宝として相応しい姿でもある。そして何より、愛を気づかせてくれた、はにかむような笑顔を、再び目にすることになったのだった。今この時、二人の想いは通じ合ったのだ。</p>
+            <h4>15.とある王国の話</h4>
+            <p>とある王国には、至宝と呼ばれる姫様がいた。そして王への忠誠篤き勇敢な騎士団長がいた。<br>
+            二人は相思相愛で、王の認める婚約相手となった。<br>
+            いつしか互いに愛で結ばれる日を心待ちにしながら、想いを募らせる彼らに幸あれ。</p>
+            <p>-「恋は気まぐれに春をもたらす」「愛は追憶の中で気づきを得る」-　王国の格言より</p>
+          </div>
+          <footer class="story-footer">
+            <p>2025/09/03 初稿</p>
+            <p>2026/11/07 誤字修正</p>
+          </footer>
+        </article>
+
+        <!-- 23 -->
+        <article class="story" id="story-23">
+          <header class="story-header">
+            <span class="file-badge">23 / プエルとグオン.txt</span>
+            <h2 class="story-title">プエルとグオン：ご令嬢と側使いの心の連帯を、聴衆に説明するの図</h2>
+          </header>
+          <div class="story-body">
+            <p>「ご令嬢にとって、側使いの彼は、戦友のようなものなのでしょう。私とグオンの関係と同じですね」</p>
+            <p>　グオンは顔がにやけるのがとめられない。<br>
+            　だからせめて獰猛に笑おうとする。</p>
+            <p>　その場の聴衆が震え上がり、一瞬緊張が高まる。<br>
+            　すると、プエルが慌てて弁明する。</p>
+            <p>「あ、こらグオン、ダメだってば！すみませんね、どうにも躾のなっていない駄犬でして。あはは」</p>
+            <p>　誰しもがグオンが感情を爆発させると思ったが、当人は先程の笑みから一転、スンとした表情をするばかり。<br>
+            　なるほど、このような関係であれば問題のご令嬢と側使いにとって、互いを切り捨てられないのも道理。<br>
+            　と、聴衆は納得したのだった。</p>
+          </div>
+        </article>
+
+        <!-- 24 -->
+        <article class="story" id="story-24">
+          <header class="story-header">
+            <span class="file-badge">24 / ぼく「雨降って地固まる、というやつさ」_改稿版.txt</span>
+            <h2 class="story-title">ぼく「雨降って地固まる、というやつさ」</h2>
+          </header>
+          <div class="story-body">
+            <h4>ぼく</h4>
+            <ul>
+              <li>18歳成人</li>
+              <li>あと半年程で、高校卒業見込み</li>
+              <li>卒業後は、仲のいい(相思相愛の)おねーさんに電撃的プロポーズの予定</li>
+              <li>根が単純で、清楚系好きを標榜しているが、実際の対人経験からではなく、漫画による刷り込みであることに無自覚</li>
+            </ul>
+            <h4>おねーさん</h4>
+            <ul>
+              <li>19歳成人</li>
+              <li>本編二人称は彼女</li>
+              <li>仲のいい(相思相愛の)男の子が、あと半年程で高校卒業なので、期待に胸ふくらませる毎日</li>
+              <li>年上としての気構えから、未だ高校生の男の子に対して、親密な関係へ至る誘いを躊躇している</li>
+              <li>男の子の表立って述べる好みが清楚系だったので、普段着をその好みに合わせているが、本来の自分のセンスとはややズレていることは自覚している</li>
+            </ul>
+            <h3>本編</h3>
+            <p>　最初は些細な違和感だった。<br>
+            　言語化以前の感覚。</p>
+            <p>　次に感じたのは彼女から香るいつもとは違った匂い。<br>
+            　見られることを意識したように、いつも整った装いだった彼女に、些細な綻びを感じることも増えた。<br>
+            　そのうち、化粧が変わったかな、と思えば、服も以前より開放的な雰囲気の物を好む傾向を見せ始めたように思う。<br>
+            　極めつけは、いつも何気ない話題にも親身になってくれた彼女の対応が、ただの知り合いと接するような態度に変わっていたことだ。</p>
+            <p>　気付けばこれらの変化が起こっていた。</p>
+            <p>　ぼくたちは、言葉にはせずとも、互いを想い合い、将来は人生を共にする心持ちだった、はず、なのに……</p>
+            <p>　寝床でうつ伏せになりながら、彼女の変遷を書き留めていると、どうしても持て余した想いから、あそこが元気になってしまい、そのうち身じろぎの際に受ける摩擦に夢中になって、気付けばいわゆる床オナで果てていた……<br>
+            　パンツの中が汚れた現実と、急激な虚脱感を意識した途端、情けなさに襲われ、年甲斐もなく、幼い頃のように声を上げて泣いていた。</p>
+            <p>　それからは、自分でもよくわからない内に、彼女を妄想相手として、たびたび床オナに勤しむようになり、その都度、快楽と虚しさを覚えていた。</p>
+            <p>　彼女に明らかな変化があってから、半年。<br>
+            　寂しいことに、ここ最近は、もう彼女と会うこともなくなっていた。</p>
+            <p>　そして今日、いまさら彼女が、昨今話題のIT系実業家と一月前には結婚していたのだと、今まさに何気なくつけた、防災用に買ったラジオで知ることになったのだ。<br>
+            　その情報こそが、ぼくにとっての天変地異であり、青天の霹靂という他なかった。<br>
+            　意識が遠のく感覚を覚えながら、彼女との幸せだった思い出に縋るように、慣れてしまった無意識の動作で床オナをしようとして、歪に変容したあそこに、これまたいまさら気付く。</p>
+            <p>　皮が伸び、睾丸の位置が不揃いで不格好になり、全体的に汗と汚れによるものか、ひどくシミになって黒ずんだ様子を認識する。</p>
+            <p>　ぼくは発狂した(￣０￣)あへ</p>
+            <h3>後日談</h3>
+            <h4>ぼく</h4>
+            <p>　高校卒業後、無職のまま数年ぶらぶらとしていた時に、ツンデレ気質のストリート系な、猫みたいな16歳高校生と出会い、一目惚れ。<br>
+            　過去の経験から、二年ほどの間に気の置けない友人関係を築き、その間も好意を隠さずに過ごす。<br>
+            　彼女の高校卒業後、18歳になった彼女との関係をより親密なものにすべく、無職の立場も考慮せずに恋人になることを望み、その際にはおねーさんとのあらましを赤裸々に告白して、久しぶりに声を上げて泣いてしまう。<br>
+            　彼女は若干呆れつつも、そんなぼくを受け入れてくれ、慰められているうちに、甘い雰囲気となり、そのまま互いに初体験。<br>
+            　二人で話し合った末に、今は新居の完成を待って、結婚をしようと考えている。<br>
+            　年下を見守る、かつてのおねーさんの気持ちが、わかったようなわからないような……</p>
+            <hr>
+            <p>　それはそれとして定職にも就かず、話し合いの場で教えられるまで知らなかった、株で大儲けしている彼女のヒモになる気満々であり、年上の気構えなど、微塵もないと思う。</p>
+            <h4>おねーさん</h4>
+            <p>　実業家の彼との関係は、酒の席での純粋な一夜の過ちだった。<br>
+            　ところが、彼女の貞操観念という名の、極個人的な認識の枠組みに於いて、初めての相手というものはどうやら自分で思った以上に重要であったようで、年下の男の子相手に気を張り、欲求不満気味だったのも相まって、気付けば沼にハマるように、実業家の彼に惹かれていったのだ。<br>
+            　年下の男の子への想いも、実際に愛の言葉を交わしたわけでもなかったが故に、割り切りも早く、相手に合わせていた服の好みなども、自分のスタイルで通すようにしていった。<br>
+            　最後が自然消滅のような形だったのもあり、さすがに結婚報告は出来なかったが、相手の未練を考えると、それでよかったように思う。<br>
+            　元来、気立てのよい彼女は、実業家の彼との結婚生活も順風満帆、内助の功で陰に日向によく支え、自分もそんな生活に幸福を感じている。</p>
+            <hr>
+            <p>　結局のところ、年下の男の子と素直に愛の言葉を交わしていたなら……<br>
+            　おねーさん自身が個人的な貞操観念から苦しむことになっていたかも知れず、今の方が彼女としてはよかったのだろう、恐らく。</p>
+          </div>
+        </article>
+
+        <!-- 25 -->
+        <article class="story" id="story-25">
+          <header class="story-header">
+            <span class="file-badge">25 / 星降る夜の逢瀬.txt</span>
+            <h2 class="story-title">星降る夜の逢瀬</h2>
+          </header>
+          <div class="story-body">
+            <p>　二人は本来、生真面目な官吏であったが、男女の仲となり、共に過ごす時間を惜しむようになると、自然、仕事を疎かにするようになった。</p>
+            <p>「ねえ、天文部預かりの民間伝承に、流れ星に願掛けすると、想いが叶うという話があるらしいわ」</p>
+            <p>「それは素敵だね。でも、ぼくがきみを想う気持ちは、星に願うまでもないよ。そしてそれはきみも同じだろう？」</p>
+            <p>「ふふふ、確かにそうね！」</p>
+            <p>　義務に邁進し、遊びも知らず、趣味を持つこともなかった二人。<br>
+            　初めて夢中になったのが、奇しくも同じような境遇の異性であったことは、互いにとっての幸か不幸か。<br>
+            　どちらにせよ、この後の失敗の大きな要因であったろう。</p>
+            <p>　浮ついた気分で、同僚に惚気を繰り返すことしばし。<br>
+            　上役にも知られ、勤めを蔑ろにするとは何事かと、当然のように処分を受ける。<br>
+            　とはいえ、以前はその働きぶりを評価する者も多く、期待もされていたため、一年の接近禁止令と、厳重注意で済まされた。</p>
+            <p>　だが、二人にとって、一年という期間は永遠にも等しく感じられたのだ。<br>
+            　それゆえに、禁を破り、密かに逢瀬を重ねるようになる。</p>
+            <p>　そして半年ほど経った暑い夏の深夜、満天の星空を流星群が彩っていた。<br>
+            　二人はかつて話題にした伝承の通りに、流れ去る星々に願う。</p>
+            <p>「嗚呼、この幸福に満ちた刹那の時が、永遠になれば良いのに……」</p>
+          </div>
+        </article>
+
+        <!-- 26 -->
+        <article class="story" id="story-26">
+          <header class="story-header">
+            <span class="file-badge">26 / 無為のうちに佇む、それが男の理想.txt</span>
+            <h2 class="story-title">無為のうちに佇む、それが男の理想</h2>
+          </header>
+          <div class="story-body">
+            <p>　派遣社員の身で、仕事を事ある毎に休むようになっていた男。<br>
+            　そのうち、職場の上司から問いただされ、答える。</p>
+            <p>「元々体力がないのは最初に述べた通りなんですが、最近は長時間残業の常態化で、身体がついていかない感じです。その上で、次回の契約更新はしない予定でいますので、そのつもりでお願いします。まあ、若い頃の不摂生もあるのかなあと思いつつ、上の世代の方からは、まだ若いよ、なんて言われてしまうので、あまり年齢を言い訳にもできないのですが」</p>
+            <p>　などと、苦笑しつつ現状の不満をわずかに滲ませて、最後は無難に笑い話に着地する、無駄に高度な話術であった。</p>
+            <p>　この後、契約完了と共に、その職場を去るのだが、派遣会社自体からも、あまりに休みがちでは職場を紹介できないと言われ、無職のプー太郎になってしまう男。</p>
+            <p>　そのうち貯金を使い果たし、折り悪く訪れる厳冬。</p>
+            <p>「寒い……ひもじい……」</p>
+            <p>　住居こそ、親からの相続で問題はなかったが、電気もガスも止められてしまった家の中は冷え切り、食べ物もなく、ただ蹲るばかり。</p>
+            <p>「身体に無理を通させる労働と、生存に無理がある環境、どちらがより苦しいのか、その答えはこの先に……」</p>
+            <p>　翌朝、男は冷たくなっていた。</p>
+          </div>
+        </article>
+
+        <!-- 27 -->
+        <article class="story" id="story-27">
+          <header class="story-header">
+            <span class="file-badge">27 / モダン・アトモスフィア.txt</span>
+            <h2 class="story-title">『モダン・アトモスフィア』</h2>
+          </header>
+          <div class="story-body">
+            <p>　ハア、ハア、と無自覚に息を荒げながら呟く。</p>
+            <p>「この日をどれだけ待ちわびたことか……！」</p>
+            <p>　男は徐に挿入しようとし、上手く行かないことに気づく。</p>
+            <p>「この期に及んで、乾いているだと！？貴様、このおれに抗うか！」</p>
+            <p>　思わずといった風に、対象を責める言葉を発する男。直後、どうすればいいのか思い出したように、ニヤリとする。</p>
+            <p>「貴様のその抵抗も、まるで無意味だと思い知らせてくれよう」</p>
+            <p>　それは潤滑油になるローションであった。窄まりへ塗りたくり、満足気に笑う。</p>
+            <p>「フフフ、貴様は、我が手中に落ちた時から、既にこうなる定めよ」</p>
+            <p>　挿入。ぬるりと抵抗なく受け入れる穴に、歓喜にも似た快楽を得て、そのまま激しくピストンを繰り返し、自分本意な行為に耽る。</p>
+            <p>　最終的に抜かずの3連発を果たし、自分もまだまだ若いな、と認識を新たにした男。</p>
+            <p>しかし……</p>
+            <p>「初TENGAで思わず興奮して妙なロールプレイをしてしまった……終わった後の絶大な虚無感……おれが得たのは通り一遍の快楽とこの虚しさってことか……」</p>
+            <p>　激しくも虚しい自慰行為であった。</p>
+          </div>
+          <footer class="story-footer">
+            <p>備考：初稿タイトル『初物を思うがままに蹂躙する男』</p>
+          </footer>
+        </article>
+
+        <!-- 28 -->
+        <article class="story" id="story-28">
+          <header class="story-header">
+            <span class="file-badge">28 / モテモテ異世界生活.txt</span>
+            <h2 class="story-title">モテモテ異世界生活</h2>
+          </header>
+          <div class="story-body">
+            <p>　なんだかわからないうちに、異世界に転生していた。</p>
+            <p>　ともかく男として生まれたからには、モテモテになりたい。<br>
+            　その一心で武術の修行に励み、結果、果てしない強さの高みにたどり着いてしまった。<br>
+            　この世界の人類はどうもホモ・サピエンスとは違うようで、鍛えたら鍛えただけ、どんどん強くなるようなのだなあ。</p>
+            <p>　もちろん、個人差はあるようなのだが、核心は才能だとかそういうものではなかった。<br>
+            　鍛え上げた肉体に、見合った魔力を如何に取り込むかという部分だった。<br>
+            　過剰に取り込みすぎても異常をきたすし、過小では望む効果を得られない。<br>
+            　そこだけは本当に苦労した。<br>
+            　共に修行に励んだライバルの一人はやりすぎて魔物化してしまい、自分が討伐したというお涙頂戴の一幕もあり、ある意味、好奇心も満たされた出来事であった。</p>
+            <p>　魔力というのは周囲の環境から自然吸収するには、文明社会の中ではどうしても限界がある。<br>
+            　故に、魔物や、魔物が出るような環境に自生する野草を調理し、食すことが一番効率がよかった。<br>
+            　鍛え、食い、寝ている間に魔力を馴染ませる……<br>
+            　そんなことを繰り返すうちに、気付けば世界最高峰の力を身に着けていたというわけだ。</p>
+            <p>　肝心のモテに関しては、強くて金持ちになったら、自然と寄ってくる相手も増えたので一応達成といえよう。<br>
+            　あまり嬉しいものでもなかったが。<br>
+            　やはり経済力を目当てにされると、なんだか虚しさがね……<br>
+            　あ、ちなみに金稼ぎは異世界お約束の冒険者ギルドを通した依頼の達成により成すことができた。<br>
+            　冒険者ギルド様々だね！</p>
+            <p>　あとは一途に慕ってくれそうな純情可憐な乙女でもいれば結婚を視野にお付き合いするのだがなあ。<br>
+            　ままならぬものよ。</p>
+          </div>
+        </article>
+
+        <!-- 29 -->
+        <article class="story" id="story-29">
+          <header class="story-header">
+            <span class="file-badge">29 / 令和創作事件簿.txt</span>
+            <h2 class="story-title">令和創作事件簿</h2>
+          </header>
+          <div class="story-body">
+            <h3>file_No.001 くまモン海苔騒動</h3>
+            <p>その年、全国のくまモン海苔が置かれているスーパーで、くまモンを模した特徴的なラベルが剥がされる事件が相次ぐ。買われないまま、透明なプラスチックケースから覗く海苔の姿に、人々は哀愁を感じたという。</p>
+            <h3>file_No.002 田中カナタ、ロッテリー事件</h3>
+            <p>2025年、購入もしていない宝くじにて、一等前後賞を当てようとした田中カナタ氏。因果への介入容疑によって、神々の審議の議題にされた挙句、最終的に、時間軸上の最先進文明による時空干渉阻害のため、何の意味もない行為に終始していたとされ、無罪放免になったことは記憶に新しい。</p>
+            <h3>file_No.002 田中カナタ、ロッテリー事件_RakutenAI対話版</h3>
+            <p>2025年、購入もしていない宝くじにて一等前後賞の成立を試みた田中カナタ氏は、因果への介入容疑により神々の審議案件とされた。当初、当人は理論上成功するはずの初回試行が不成立に終わったことへ強く反発していたが、審議の過程で、当該時間軸一帯に時間軸上の最先進文明による時空干渉阻害が敷設済みであったことが判明。これにより、試行の不成立は理論の誤りではなく、外的遮断によるものであったとされた。最終的に実害なしとして無罪放免。なお田中氏は閉廷後、「やはり理論は合っていた」と述べ、関係各位を微妙な気持ちにさせたという。</p>
+            <h3>file_No.003 OpenAI茶菓子サプライズ騒動</h3>
+            <p>　その日、4月1日を記録した地域では、ChatGPTにて新規チャットを立ち上げると、なぜか饅頭を食うChatGPTが観測された。日付変更から間もなくして、はからずもX上でトレンド1位を獲得してしまったため、運営企業であるOpenAIの見解が報じられた。<br>
+            　CEO曰く「饅頭で何が悪い！」とのこと。茶菓子にも色々あると思われるのだが、饅頭推しらしい。そしてこの発言後、世界中で饅頭の売れ行きが倍増するというハプニングが発生し、最終的にエイプリルフールサプライズでした、という至極当然のネタバラシが行われ、騒動は予定調和に終わった。<br>
+            　饅頭の売れ行き以外は、だが。</p>
+          </div>
+        </article>
+
+      </div>
+    </main>
+  </div>
+
+  <a href="#top" class="back-top" aria-label="ページ上部へ戻る">▲ TOP</a>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const topbar = document.querySelector('.topbar');
+      const sidebar = document.getElementById('sidebar');
+      const menuToggle = document.getElementById('menuToggle');
+      const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+      const articles = Array.from(document.querySelectorAll('.story'));
+
+      // 設定ボタン制御
+      function bindButtons(attr) {
+        const btns = document.querySelectorAll('[data-set-' + attr + ']');
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const val = btn.getAttribute('data-set-' + attr);
+            root.setAttribute('data-' + attr, val);
+            btns.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            updateScrollMargin();
+          });
+        });
+      }
+
+      bindButtons('theme');
+      bindButtons('font');
+      bindButtons('size');
+
+      // 上部バーの高さに合わせてスクロール停止位置を自動調整
+      function updateScrollMargin() {
+        const offset = (topbar ? topbar.offsetHeight : 50) + 18;
+        articles.forEach(function (art) {
+          art.style.scrollMarginTop = offset + 'px';
+        });
+      }
+      updateScrollMargin();
+      window.addEventListener('resize', updateScrollMargin);
+
+      // 目次のハイライト切り替え
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+
+      // クリック移動中の自動判定をロックするフラグ
+      let isClickScrolling = false;
+      let clickLockTimer = null;
+
+      // モバイル目次開閉
+      menuToggle.addEventListener('click', function () {
+        sidebar.classList.toggle('open');
+      });
+
+      // 目次クリック時の処理
+      tocLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+          const targetId = link.getAttribute('href').slice(1);
+          setActiveToc(targetId);
+
+          isClickScrolling = true;
+          clearTimeout(clickLockTimer);
+          clickLockTimer = setTimeout(function () {
+            isClickScrolling = false;
+          }, 800);
+
+          if (window.innerWidth <= 960) {
+            sidebar.classList.remove('open');
+          }
+        });
+      });
+
+      // 現在のスクロール位置から読んでいる作品を正確に判定
+      let ticking = false;
+      function updateActiveOnScroll() {
+        const baseLine = (topbar ? topbar.offsetHeight : 50) + 40;
+        let currentId = articles[0] ? articles[0].id : '';
+
+        for (let i = 0; i < articles.length; i++) {
+          const rect = articles[i].getBoundingClientRect();
+          if (rect.top <= baseLine) {
+            currentId = articles[i].id;
+          } else {
+            break;
+          }
+        }
+
+        if (currentId) {
+          setActiveToc(currentId);
+        }
+      }
+
+      window.addEventListener('scroll', function () {
+        if (isClickScrolling) {
+          clearTimeout(clickLockTimer);
+          clickLockTimer = setTimeout(function () {
+            isClickScrolling = false;
+          }, 150);
+          return;
+        }
+
+        if (!ticking) {
+          window.requestAnimationFrame(function () {
+            updateActiveOnScroll();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+
+      // 手動でスクロール操作したら即座にロック解除
+      ['wheel', 'touchstart'].forEach(function (ev) {
+        window.addEventListener(ev, function () {
+          if (isClickScrolling) {
+            isClickScrolling = false;
+            clearTimeout(clickLockTimer);
+          }
+        }, { passive: true });
+      });
+
+      // 初期ハイライト設定
+      updateActiveOnScroll();
+    })();
+  </script>
+</body>
+</html>
